@@ -36,6 +36,8 @@ void main() {
 
       color.a *= v_color0.a;
     #else
+      if (vDir.y <= 0.0) { gl_FragColor = vec4(0.0,0.0,0.0,0.0); return; }
+
       vDir.xz *= 0.3 + v_color0.w; // height parallax
 
       vec2 p = (vDir.xz)/(0.015 + 0.035*abs(vDir.y));
