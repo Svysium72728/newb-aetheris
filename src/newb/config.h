@@ -7,6 +7,9 @@
 #define NL_AURORA_COMP_COL1 vec3(7.0, 2.2, 12.0)
 #define NL_AURORA_COMP_COL2 vec3(6.0, 16.0, 18.0)
 
+#define NL_DAWN_SPREAD 1.0
+#define NL_POW_DAWN_EDGE 0.7
+
 /* Color correction */
 #define NL_TONEMAP_TYPE 4              // 1:Exponential, 2:Reinhard, 3:Extended Reinhard, 4:ACES, 5:ACES Filmic
 #define NL_GAMMA 1.2                   // 0.3 low ~ 2.0 high
