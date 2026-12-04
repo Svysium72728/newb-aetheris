@@ -3,6 +3,7 @@
 #endif
 
 #include <bgfx_shader.sh>
+#include <newb/config.h>
 
 #ifndef INSTANCING
   #include <newb/main.sh>
