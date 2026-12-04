@@ -1,6 +1,12 @@
 #ifndef NL_CONFIG_H
 #define NL_CONFIG_H
 
+#define NL_AURORA_COMP_LAYERS 12
+#define NL_AURORA_COMP_SPEED 1.5
+#define NL_AURORA_COMP_BRIGHTNESS 0.6
+#define NL_AURORA_COMP_COL1 vec3(7.0, 2.2, 12.0)
+#define NL_AURORA_COMP_COL2 vec3(6.0, 16.0, 18.0)
+
 /* Color correction */
 #define NL_TONEMAP_TYPE 4              // 1:Exponential, 2:Reinhard, 3:Extended Reinhard, 4:ACES, 5:ACES Filmic
 #define NL_GAMMA 1.2                   // 0.3 low ~ 2.0 high
