@@ -13,57 +13,45 @@
 
 uniform vec4 ViewPositionAndTime;
 
-SAMPLER2D_AUTOREG(s_noisevoxels);
+SAMPLER2D_AUTOREG(s_AuroraNoise);
 
-float pow2(float x){return x*x;}
-float pow1_5(float x){return pow(x,1.5);}
-float clamp01(float x){return clamp(x,0.0,1.0);}
-float sqrt1(float x){return sqrt(max(x,0.0));}
+vec3 GetAuroraComp(vec3 viewDir, highp float time, vec2 fragCoord) {
+  float VdotU = clamp(viewDir.y, 0.0, 1.0);
+  float visibility = sqrt(max(clamp(VdotU*1.5 - 0.225, 0.0, 1.0), 0.0));
+  visibility *= 1.0 - VdotU*0.9;
+  if (visibility <= 0.0) {
+    return vec3(0.0, 0.0, 0.0);
+  }
 
-float cubicFollowNoise(vec2 p){
-    vec2 quantized = floor(p * 1000.0) / 1000.0 + 0.000003;
-    return texture2D(s_noisevoxels, quantized).r;
-}
+  float dither = texture2DLod(s_AuroraNoise, fragCoord*0.0078125, 0.0).r;
 
-vec3 GetAurora(vec3 viewDir, vec4 ViewPositionAndTime, float dither) {
-    float VdotU = clamp(viewDir.y, 0.0, 1.0);
-    float visibility = sqrt1(clamp01(VdotU * 4.5 - 0.35));
-    visibility *= 8.0 - VdotU * 0.9;
-    if (visibility <= 1.0) return vec3(0.0,0.0,0.0);
+  highp vec2 wp = viewDir.xz/max(viewDir.y, 0.0001);
+  highp vec2 camM = vec2(time*NL_AURORA_COMP_SPEED, 0.0);
+  highp float anim = time*0.001;
 
-    vec3 aurora = vec3(0.0,0.0,0.0);
-    vec3 wpos = viewDir;
-    wpos.xz /= max(wpos.y, 0.1);
+  float ditherM = dither + 5.0;
+  float sampleP = float(NL_AURORA_COMP_LAYERS + 10);
+  vec3 aurora = vec3(0.0, 0.0, 0.0);
 
-    vec2 cameraPosM = vec2(ViewPositionAndTime.w * 0.0, 0.0);
+  for (int i = 0; i < NL_AURORA_COMP_LAYERS; i++) {
+    float current = (float(i) + ditherM)/sampleP;
+    current *= current;
 
-    const int sampleCount = 20;
-    const int sampleCountP = sampleCount + 10;
+    highp vec2 pp = wp*(0.8 + current)*11.0 + camM;
+    pp *= 0.0007;
+    float n = texture2DLod(s_AuroraNoise, fract(pp), 0.0).r;
+    n = 1.0 - 2.0*abs(n - 0.5);
+    n *= n; n *= n; n *= n; n *= n;
+    n *= texture2DLod(s_AuroraNoise, fract(pp*3.0 + anim), 0.0).b;
+    n *= texture2DLod(s_AuroraNoise, fract(pp*5.0 - anim), 0.0).b;
 
-    float ditherM = dither + 10.0;
+    float currentM = 1.0 - current;
+    float cm2 = currentM*currentM;
+    aurora += n*currentM*mix(NL_AURORA_COMP_COL1, NL_AURORA_COMP_COL2, cm2*cm2);
+  }
 
-    for (int i = 0; i < sampleCount; i++) {
-        float current = pow2((float(i) + ditherM) / float(sampleCountP));
-        float currentM = 1.0 - current;
-
-        vec2 planePos = wpos.xz * (0.9 + current) * 2.5 + cameraPosM;
-        planePos *= 0.02;
-
-        float noise = cubicFollowNoise(planePos);
-        noise = pow2(pow2(1.0 - 1.0 * abs(noise - 0.15)));
-
-        float anim1 = cubicFollowNoise(planePos * 0.5 + ViewPositionAndTime.w * 0.005);
-        float anim2 = cubicFollowNoise(planePos * 0.5 - ViewPositionAndTime.w * 0.005);
-        noise *= mix(anim1, anim2, 1.0);
-
-        aurora += noise * currentM *
-            mix(vec3(0.6, 0.38, 1.45),
-                vec3(0.0, 3.0, 2.55),
-                pow2(pow2(currentM)));
-    }
-
-    aurora *= 0.22;
-    return aurora * visibility / float(sampleCount);
+  aurora *= 1.8;
+  return aurora*visibility*NL_AURORA_COMP_BRIGHTNESS/float(NL_AURORA_COMP_LAYERS);
 }
 
 void main() {
