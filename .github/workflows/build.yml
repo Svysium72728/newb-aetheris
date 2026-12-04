@@ -10,7 +10,7 @@ on:
       platform:
         description: 'Target platform to build for'
         required: true
-        default: 'Multi-platform'
+        default: 'Android'
         type: choice
         options:
         - Android
@@ -47,6 +47,7 @@ jobs:
     if:  ${{ (github.event.inputs.platform == 'Android') || (github.event.inputs.platform == 'All') }}
     steps:
     - uses: actions/checkout@v7
+    - run: find src -type f \( -name "*.h" -o -name "*.sc" -o -name "*.sh" \) -exec sed -i 's/\r$//' {} +
     - uses: actions/setup-python@v7
       with:
         python-version: '3.14' 
