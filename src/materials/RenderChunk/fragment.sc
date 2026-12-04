@@ -14,6 +14,20 @@ uniform vec4 FogAndDistanceControl;
 uniform vec4 ViewPositionAndTime;
 uniform vec4 CameraPosition;
 
+#ifndef NL_CAUSTIC_FPS
+  #define NL_CAUSTIC_FPS 4.0
+#endif
+
+float nlCausticFlip(vec2 uv, highp float t) {
+  float ft = t*NL_CAUSTIC_FPS;
+  float f0 = mod(floor(ft), 32.0);
+  float f1 = mod(f0 + 1.0, 32.0);
+  vec2 u = vec2(uv.x, (uv.y*128.0 + 1.0)/4160.0);
+  float a = texture2DLod(s_caustic, u + vec2(0.0, f0*130.0/4160.0), 0.0).r;
+  float b = texture2DLod(s_caustic, u + vec2(0.0, f1*130.0/4160.0), 0.0).r;
+  return mix(a, b, fract(ft));
+}
+
 void main() {
   #if defined(DEPTH_ONLY_OPAQUE) || defined(DEPTH_ONLY) || defined(INSTANCING)
     gl_FragColor = vec4(1.0,1.0,1.0,1.0);
@@ -30,27 +44,13 @@ void main() {
   #endif
 
 nl_environment env = nlDetectEnvironment(TimeOfDay.x,FogColor.rgb,FogAndDistanceControl.xyz);
-  
-  vec3 N;
-     N = normalize(cross(dFdx(v_position), dFdy(v_position)));
 
 bool blockUnderWater = !env.end &&
   v_lightmapUV.y < 0.9 &&
   abs((2.0 * v_position.y - 15.0) / 16.0 - v_lightmapUV.y) < 0.00002;
 
-if(env.underwater || blockUnderWater){
-    vec2 uv = v_position.xz * 0.15; 
-    uv += vec2(ViewPositionAndTime.w * 0.02, ViewPositionAndTime.w * 0.02); 
-    vec3 caustic = texture2D(s_caustic, uv).rgb;
-
-    float ndotl = max(N.y, 0.0); 
-     caustic *= ndotl * 0.5;
-
-    vec3 watercol = vec3(0.0, 0.3, 0.5);
-    vec3 finalColor = watercol + caustic;
-
-    diffuse.rgb *= finalColor;
-    diffuse.rgb *= 2.7;
+if (env.underwater || blockUnderWater) {
+    diffuse.rgb *= vec3(0.0, 0.3, 0.5) * 2.7;
 }
 
   float sideshadow = smoothstep(0.64, 0.62, v_color1.g) * max(v_lightmapUV.x, v_lightmapUV.y);
@@ -99,6 +99,14 @@ if (v_extra.b < 0.9) {
   //Water Foam Detection
   float wcPos = v_wpos.y + CameraPosition.y;
   float dy_w = abs(dFdy(v_wpos.y));
+
+#if defined(NL_CAUSTIC_INTENSITY) && !(defined(RENDER_AS_BILLBOARDS) || defined(SEASONS))
+  if ((env.underwater || blockUnderWater) && v_extra.b < 0.9 && dy_w < 0.0002) {
+    highp vec2 causticUV = fract((v_position.xz + CameraPosition.xz) * 0.15);
+    float caustic = nlCausticFlip(causticUV, ViewPositionAndTime.w);
+    diffuse.rgb += caustic * NL_CAUSTIC_INTENSITY * 0.3;
+  }
+#endif
 
   bool isOneBlockUnderwater = ((wcPos <= 62.89 && wcPos > 62.0) || (wcPos <= -60.11 && wcPos > -61.0)) 
     && v_extra.b < 0.9 
