@@ -1,13 +1,13 @@
 name = "Newb Aetheris"
 version = [1, 0, 0]
-min_supported_mc_version = [1, 26, 40]
+min_supported_mc_version = [1, 26, 60]
 description = '''
 §c Compatible with Android, iOS, Windows, and Linux platforms 
 §7- Newb variant modified by Goboyy22.
 v1.0.0
 §3https://newb-shader.devendrn.com/
 ''' # %w = patch warning, %v = version
-authors = ["Goboyy22, Coolguyhehe2515, devendrn"]
+authors = ["Goboyy22, devendrn"]
 url = "https://newb-shader.devendrn.com/"
 uuid = "95f774cf-4afa-73e7-a21a-72146307b1d2" # Use https://www.uuidgenerator.net/version4
 materials = ["Actor", "ActorGlint", "ActorMultiTexture", "Clouds", "EndSky", "ItemInHandColor", "ItemInHandColorGlint", "ItemInHandTextured", "RenderChunk","Sky", "Stars", "SunMoon", "Weather"]
@@ -22,7 +22,7 @@ You can compile the shader from source and distribute the result under your own 
 
 Contact (Discord Server): https://discord.gg/newb-community-844591537430069279
 ''' # %a = authors
-credits = '''
+credits = ''' Coolguyhehe2515
 '''
 
 # subpacks are arranged in left to right order
