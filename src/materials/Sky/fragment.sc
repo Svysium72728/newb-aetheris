@@ -73,9 +73,9 @@ void main() {
 
     vec3 skyColor = nlRenderSky(skycol, env, -viewDir, v_underwaterRainTimeDay.z, true);
 
-    float dither = fract(sin(dot(viewDir.xy, vec2(12.9898,78.233))) * 43758.5453);
-    vec3 aurora = GetAurora(viewDir, ViewPositionAndTime, dither) * mask;
-    skyColor += aurora; 
+    if (mask > 0.001 && viewDir.y > 0.0) {
+    skyColor += GetAuroraComp(viewDir, ViewPositionAndTime.w, gl_FragCoord.xy)*mask;
+    }
 
     skyColor = colorCorrection(skyColor);
 
