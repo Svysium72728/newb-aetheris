@@ -122,7 +122,7 @@
 
 /* Underwater */
 #define NL_UNDERWATER_BRIGHTNESS 1.5         // 0.0 dark ~ 3.0 bright
-//#define NL_CAUSTIC_INTENSITY 2.0             // 0.5 weak ~ 5.0 bright
+#define NL_CAUSTIC_INTENSITY 0.8             // 0.5 weak ~ 5.0 bright
 #define NL_UNDERWATER_WAVE 0.1               // [toggle] 0.02 subtle ~ 0.6 trippy
 #define NL_UNDERWATER_STREAKS 1.2            // [toggle] 0.8 subtle - 2.0 bright streaks from top
 #define NL_UNDERWATER_TINT vec3(0.0,0.21,0.46) // fog tint color when underwater
