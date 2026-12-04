@@ -60,7 +60,10 @@ if(env.underwater || blockUnderWater){
     diffuse.rgb *= mix(vec3(1.0,1.0,1.0), texture2D(s_SeasonsTexture, v_color1.xy).rgb * 2.0, v_color1.z);
   #endif
 
-  vec3 glow = nlGlow(s_MatTexture, v_texcoord0, v_extra.a);
+  vec3 glow = vec3(0.0,0.0,0.0);
+if (v_extra.b < 0.9) {
+  glow = nlGlow(s_MatTexture, v_texcoord0, v_extra.a);
+}
 
   diffuse.rgb *= diffuse.rgb;
 
