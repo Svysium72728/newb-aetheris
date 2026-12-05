@@ -7,6 +7,7 @@ SAMPLER2D_AUTOREG(s_MatTexture);
 SAMPLER2D_AUTOREG(s_SeasonsTexture);
 SAMPLER2D_AUTOREG(s_LightMapTexture);
 SAMPLER2D_AUTOREG(s_caustic);
+SAMPLER2D_AUTOREG(s_WaterNormal);
 
 uniform vec4 TimeOfDay;
 uniform vec4 FogColor;
@@ -140,7 +141,23 @@ if (v_extra.b < 0.9) {
   }
 
   if (v_extra.b > 0.9) {
-    diffuse.rgb += v_refl.rgb*v_refl.a;
+    vec3 waterRefl = v_refl.rgb*v_refl.a;
+    #ifdef NL_WATER_NORMALMAP
+      if (dy_w < 0.0002 && v_position.y < 0.0) {
+        highp vec2 wuv = (v_position.xz + CameraPosition.xz) * NL_WATER_NORMALMAP_SCALE;
+        float wt = ViewPositionAndTime.w * NL_WATER_NORMALMAP_SPEED;
+        vec2 n1 = texture2D(s_WaterNormal, wuv + vec2(wt, wt*0.6)).rg;
+        vec2 n2 = texture2D(s_WaterNormal, vec2(-wuv.y, wuv.x)*1.7 - vec2(wt*0.7, wt*0.4)).rg;
+        vec2 nm = (n1 + n2 - 1.0) * 2.0;
+        vec3 N = normalize(vec3(nm.x*NL_WATER_NORMALMAP_STRENGTH, 1.0, nm.y*NL_WATER_NORMALMAP_STRENGTH));
+        vec3 V = normalize(v_position);
+        float cosR = clamp(-dot(N, V), 0.0, 1.0);
+        vec3 R = reflect(V, N);
+        float tilt = R.y + V.y;
+        waterRefl = v_refl.rgb * calculateFresnel(cosR, 0.07) * clamp(1.0 - NL_WATER_NORMALMAP_SKYSHIFT*tilt, 0.5, 1.5);
+      }
+    #endif
+    diffuse.rgb += waterRefl;
   } else if (v_refl.a > 0.0) {
     // reflective effect - only on xz plane
     float dy = abs(dFdy(v_extra.g));
