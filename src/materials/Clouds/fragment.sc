@@ -11,6 +11,31 @@ uniform vec4 CameraPosition;
 
 #define NL_CLOUD_PARAMS(x) NL_CLOUD2##x##STEPS, NL_CLOUD2##x##THICKNESS, NL_CLOUD2##x##RAIN_THICKNESS, NL_CLOUD2##x##VELOCITY, NL_CLOUD2##x##SCALE, NL_CLOUD2##x##DENSITY, NL_CLOUD2##x##SHAPE
 
+SAMPLER2D_AUTOREG(s_CloudNoise);
+
+vec4 renderCloudsTex(highp vec2 p, highp float t, float rain, vec3 horizonCol, vec3 zenithCol, const vec2 scale, const float velocity, const float shadow, const float dayFactor) {
+  p *= scale;
+  t *= velocity;
+
+  highp vec2 q = 1.4 * p.yx + vec2(7.8, 9.2);
+  vec2 ab = texture2D(s_CloudNoise, vec2((p.x + t)*0.5, (p.y + t)*0.2)).rg;
+  vec2 cd = texture2D(s_CloudNoise, vec2((q.x + 0.5*t)*0.5, (q.y + 0.5*t)*0.2)).rg;
+
+  float a = smoothstep(0.6 - 0.12*rain, 0.7 - 0.12*rain, ab.x);
+  float c = smoothstep(0.6 - 0.12*rain, 0.7 - 0.12*rain, cd.x);
+  float b = ab.y * smoothstep(0.2, 0.8, ab.y);
+  float d = cd.y * smoothstep(0.2, 0.8, cd.y);
+
+  vec4 col;
+  col.a = a + c*(1.0-a);
+  float dayMask = smoothstep(0.0,0.20,dayFactor);
+  float horizonIntensity = mix(NL_CLOUD3_NIGHT_HORIZON_INTENSITY,NL_CLOUD3_DAY_HORIZON_INTENSITY,dayMask);
+  col.rgb = (horizonCol + horizonCol.ggg)*horizonIntensity;
+  col.rgb = mix(col.rgb, 0.5*(zenithCol + zenithCol.ggg), shadow*mix(b, d, c));
+  col.rgb *= 1.0-0.7*rain;
+  return col;
+}
+
 void main() {
   vec4 color = v_color0;
 
