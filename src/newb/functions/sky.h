@@ -285,4 +285,32 @@ vec3 nlRenderEndFog(nl_skycolor skycol, vec3 viewDir) {
   return mix(skycol.zenith, skycol.horizon, pow(1.0 - grad, 1.35));
 }
 
+vec3 nlRenderShootingStar(vec3 viewDir, vec3 FOG_COLOR, float t) {
+    float h = t / (NL_SHOOTING_STAR_DELAY+NL_SHOOTING_STAR_PERIOD);
+    float h0 = floor(h);
+    t = (NL_SHOOTING_STAR_DELAY+NL_SHOOTING_STAR_PERIOD) * (h-h0);
+    t = min(t/NL_SHOOTING_STAR_PERIOD, 1.0);
+    float t0 = t*t;
+    float t1 = 1.0-t0;
+    t1 *= t1; t1 *= t1; t1 *= t1;
+    float r = fract(sin(h0) * 43758.545313);
+    float a = 6.2831*r;
+    float cosa = cos(a);
+    float sina = sin(a);
+    vec2 uv = viewDir.xz * (6.0+4.0*r);
+    uv = vec2(cosa*uv.x+sina*uv.y, -sina*uv.x+cosa*uv.y);
+    uv.x += t1-t;
+    uv.x -= 2.0*r+3.5;
+    uv.y += viewDir.y*3.0;
+    float g = 1.0-min(abs((uv.x-0.95))*20.0, 1.0);
+    float s = 1.0-min(abs(8.0*uv.y), 1.0);
+    s *= s*s*smoothstep(-1.0+1.96*t1, 0.98-t, uv.x);
+    s *= s*s*smoothstep(1.0, 0.98-t0, uv.x);
+    s *= 1.0-t1;
+    s *= 1.0-t0;
+    s *= 0.7+16.0*g*g;
+    s *= max(1.0-FOG_COLOR.r-FOG_COLOR.g-FOG_COLOR.b, 0.0);
+    return s*vec3(0.8, 0.9, 1.0);
+}
+
 #endif
