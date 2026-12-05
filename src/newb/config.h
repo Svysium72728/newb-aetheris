@@ -9,6 +9,9 @@
 
 #define NL_DAWN_SPREAD 1.0
 #define NL_POW_DAWN_EDGE 0.7
+#define NL_SHOOTING_STAR 1.0
+#define NL_SHOOTING_STAR_PERIOD 2.0
+#define NL_SHOOTING_STAR_DELAY 6.0
 
 /* Color correction */
 #define NL_TONEMAP_TYPE 4              // 1:Exponential, 2:Reinhard, 3:Extended Reinhard, 4:ACES, 5:ACES Filmic
