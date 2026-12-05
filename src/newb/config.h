@@ -12,6 +12,11 @@
 #define NL_SHOOTING_STAR 1.0
 #define NL_SHOOTING_STAR_PERIOD 2.0
 #define NL_SHOOTING_STAR_DELAY 6.0
+#define NL_WATER_NORMALMAP
+#define NL_WATER_NORMALMAP_SCALE 0.12
+#define NL_WATER_NORMALMAP_SPEED 0.03
+#define NL_WATER_NORMALMAP_STRENGTH 0.5
+#define NL_WATER_NORMALMAP_SKYSHIFT 0.6
 
 /* Color correction */
 #define NL_TONEMAP_TYPE 4              // 1:Exponential, 2:Reinhard, 3:Extended Reinhard, 4:ACES, 5:ACES Filmic
@@ -119,7 +124,7 @@
 #define NL_WATER_BUMP 0.2         // 0.001 plain ~ 0.2 bumpy water
 #define NL_WATER_WAVE_SPEED  0.2  // 0.2 calm ~ 2.0 turbulent
 #define NL_WATER_TEX_OPACITY 0.0  // 0.0 plain water ~ 1.0 vanilla water texture
-#define NL_WATER_WAVE             // [toggle] wave effect
+//#define NL_WATER_WAVE             // [toggle] wave effect
 //#define NL_WATER_REFL_MASK      // [toggle] fake water reflection mask
 #define NL_WATER_TINT vec3(0.0,0.1,0.22)
 
