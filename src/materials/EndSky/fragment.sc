@@ -18,6 +18,10 @@ void main() {
 
     vec3 color = renderEndSky(getEndHorizonCol(), getEndZenithCol(), normalize(v_posTime.xyz), v_posTime.w);
 
+    #ifdef NL_SHOOTING_STAR
+    color += NL_SHOOTING_STAR * nlRenderShootingStar(viewDir, vec3(0.5, 0.4, 0.8), v_posTime.w);
+    #endif
+
     color += renderEndNebula(viewDir, v_posTime.w);
 
     #ifdef NL_BLACKHOLE
