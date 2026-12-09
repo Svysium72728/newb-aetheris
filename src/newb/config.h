@@ -133,7 +133,7 @@
 #define NL_CAUSTIC_INTENSITY 0.8             // 0.5 weak ~ 5.0 bright
 #define NL_UNDERWATER_WAVE 0.1               // [toggle] 0.02 subtle ~ 0.6 trippy
 #define NL_UNDERWATER_STREAKS 1.2            // [toggle] 0.8 subtle - 2.0 bright streaks from top
-#define NL_UNDERWATER_TINT vec3(0.0,0.21,0.46) // fog tint color when underwater
+#define NL_UNDERWATER_TINT vec3(0.259,0.518,0.788) // fog tint color when underwaterll// fog tint color when underwater
 
 /* Cloud type */
 #define NL_CLOUD_TYPE 3 // 0:vanilla, 1:soft, 2:rounded, 3:realistic
