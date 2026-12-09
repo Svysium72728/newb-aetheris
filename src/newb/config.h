@@ -228,9 +228,9 @@
  #undef NL_CHUNK_LOAD_ANIM
  #undef NL_PLANTS_WAVE
  #undef NL_LANTERN_WAVE
- #undef NL_MIST_DENSITY
  #undef NL_AURORA_COMP_LAYERS
  #define NL_AURORA_COMP_LAYERS 8
+ #undef NL_CLOUDY_FOG
 #endif
 
 #endif
