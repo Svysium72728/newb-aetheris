@@ -8,6 +8,7 @@ SAMPLER2D_AUTOREG(s_SeasonsTexture);
 SAMPLER2D_AUTOREG(s_LightMapTexture);
 SAMPLER2D_AUTOREG(s_caustic);
 SAMPLER2D_AUTOREG(s_WaterNormal);
+SAMPLER2D_AUTOREG(s_CloudNoise);
 
 uniform vec4 TimeOfDay;
 uniform vec4 FogColor;
@@ -78,6 +79,15 @@ if (v_extra.b < 0.9) {
   #endif
 
   diffuse.rgb *= color.rgb;
+
+  #ifdef NL_CLOUD_SHADOWS
+    if (v_color1.w > 0.01 && v_lightmapUV.y > 0.7) {
+      highp vec2 csp = (v_position.xz + CameraPosition.xz) * NL_CLOUD_SHADOW_SCALE + ViewPositionAndTime.w * NL_CLOUD_SHADOW_SPEED;
+      float cs = smoothstep(0.55, 0.75, texture2DLod(s_CloudNoise, vec2(csp.x*0.5, csp.y*0.2), 0.0).r);
+      diffuse.rgb *= 1.0 - NL_CLOUD_SHADOW_STRENGTH * cs * v_color1.w * smoothstep(0.7, 0.95, v_lightmapUV.y);
+    }
+  #endif
+
   diffuse.rgb += glow;
 
 #ifdef NL_PLAYER_SHADOW
@@ -149,12 +159,43 @@ if (v_extra.b < 0.9) {
         vec2 n1 = texture2D(s_WaterNormal, wuv + vec2(wt, wt*0.6)).rg;
         vec2 n2 = texture2D(s_WaterNormal, vec2(-wuv.y, wuv.x)*1.7 - vec2(wt*0.7, wt*0.4)).rg;
         vec2 nm = (n1 + n2 - 1.0) * 2.0;
-        vec3 N = normalize(vec3(nm.x*NL_WATER_NORMALMAP_STRENGTH, 1.0, nm.y*NL_WATER_NORMALMAP_STRENGTH));
+        float fadeD = clamp(1.0 - length(v_position.xz)/48.0, 0.0, 1.0);
+        float S = NL_WATER_NORMALMAP_STRENGTH * fadeD;
+        vec3 N = normalize(vec3(nm.x*S, 1.0, nm.y*S));
         vec3 V = normalize(v_position);
         float cosR = clamp(-dot(N, V), 0.0, 1.0);
+        float cos0 = clamp(-V.y, 0.0, 1.0);
         vec3 R = reflect(V, N);
         float tilt = R.y + V.y;
-        waterRefl = v_refl.rgb * calculateFresnel(cosR, 0.07) * clamp(1.0 - NL_WATER_NORMALMAP_SKYSHIFT*tilt, 0.5, 1.5);
+        float fr = clamp(calculateFresnel(cosR, 0.07)/max(calculateFresnel(cos0, 0.07), 0.01), 0.6, 1.4);
+        waterRefl = v_refl.rgb * v_refl.a * fr * clamp(1.0 - NL_WATER_NORMALMAP_SKYSHIFT*tilt, 0.8, 1.2);
+        #if defined(NL_WATER_SUN_REFLECTION) || defined(NL_WATER_MOON_REFLECTION) || defined(NL_WATER_CLOUD_REFLECTION)
+          nl_environment wenv = nlDetectEnvironment(TimeOfDay.x, FogColor.rgb, FogAndDistanceControl.xyz);
+          float reflMask = smoothstep(0.7, 0.95, v_lightmapUV.y) * (1.0 - wenv.rainFactor);
+
+          vec3 Va = normalize(ViewPositionAndTime.xyz - v_position);
+          vec3 A = reflect(Va, N);
+          vec3 glint = vec3(0.0, 0.0, 0.0);
+          #ifdef NL_WATER_SUN_REFLECTION
+            glint += vec3(1.0, 0.85, 0.65) * NL_WATER_SUN_REFLECTION_INTENSITY * smoothstep(-0.02, 0.12, wenv.sunDir.y)
+              * smoothstep(1.0 - 2.0*NL_WATER_SUN_REFLECTION_SIZE, 1.0 - NL_WATER_SUN_REFLECTION_SIZE, dot(wenv.sunDir, A));
+          #endif
+          #ifdef NL_WATER_MOON_REFLECTION
+            glint += vec3(0.6, 0.75, 1.0) * NL_WATER_MOON_REFLECTION_INTENSITY * smoothstep(-0.02, 0.12, wenv.moonDir.y)
+              * smoothstep(1.0 - 2.0*NL_WATER_MOON_REFLECTION_SIZE, 1.0 - NL_WATER_MOON_REFLECTION_SIZE, dot(wenv.moonDir, A));
+          #endif
+          waterRefl += glint * calculateFresnel(cosR, 0.07) * reflMask;
+
+          #ifdef NL_WATER_CLOUD_REFLECTION
+            if (R.y > 0.02) {
+              highp vec2 cp = R.xz*0.45/(0.015 + 0.035*R.y) + 0.035*(v_position.xz + CameraPosition.xz);
+              float ct = ViewPositionAndTime.w*0.005;
+              float ca = smoothstep(0.6, 0.7, texture2DLod(s_CloudNoise, vec2((cp.x*0.029 + ct)*0.5, (cp.y*0.029 + ct)*0.2), 0.0).r) * smoothstep(0.0, 0.7, R.y);
+              float lum = dot(waterRefl, vec3(0.3, 0.59, 0.11));
+              waterRefl = mix(waterRefl, mix(waterRefl*1.7, vec3(lum, lum, lum)*2.2, 0.5), ca*NL_WATER_CLOUD_REFLECTION_STRENGTH*reflMask);
+            }
+          #endif
+        #endif
       }
     #endif
     diffuse.rgb += waterRefl;
