@@ -194,6 +194,9 @@ void main() {
   v_lightmapUV = uv1;
   v_color0 = color;
   v_color1 = a_color0;
+  #ifdef NL_CLOUD_SHADOWS
+    v_color1.w = smoothstep(0.0, 0.25, env.dayFactor) * (1.0 - env.rainFactor);
+  #endif
   v_fog = fogColor;
   v_position = worldPos;
   v_cpos = a_position.xyz;
