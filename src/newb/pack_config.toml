@@ -1,5 +1,5 @@
 name = "Newb Aetheris"
-version = [1, 0, 0]
+version = [1, 2, 0]
 min_supported_mc_version = [1, 26, 60]
 description = '''
 §c Compatible with Android, iOS, Windows, and Linux platforms 
