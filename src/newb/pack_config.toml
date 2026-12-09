@@ -33,3 +33,10 @@ materials = []
 description = '''
 Default
 '''
+
+[[subpack]]
+define = "LOW"
+materials = ["RenderChunk", "Sky"]
+description = '''
+Low
+'''
