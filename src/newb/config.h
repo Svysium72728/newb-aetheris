@@ -3,7 +3,7 @@
 
 #define NL_AURORA_COMP_LAYERS 12
 #define NL_AURORA_COMP_SPEED 1.5
-#define NL_AURORA_COMP_BRIGHTNESS 0.6
+#define NL_AURORA_COMP_BRIGHTNESS 0.8
 #define NL_AURORA_COMP_COL1 vec3(7.0, 2.2, 12.0)
 #define NL_AURORA_COMP_COL2 vec3(6.0, 16.0, 18.0)
 
@@ -220,5 +220,15 @@
 //#define NL_LAVA_NOISE            // [toggle] darken lava in certain regions
 //#define NL_LAVA_NOISE_BUMP 0.2   // [toggle] 0.1 subtle ~ 0.8 massive waves
 #define NL_LAVA_NOISE_SPEED 0.18  // 0.0 still ~ 0.8 fast
+
+#ifdef LOW
+ #undef NL_GLOW_LEAK
+ #undef NL_GROUND_RAIN_WETNESS
+ #define NL_GROUND_RAIN_WETNESS 0.4
+ #undef NL_CHUNK_LOAD_ANIM
+ #undef NL_PLANTS_WAVE
+ #undef NL_LANTERN_WAVE
+ #undef NL_MIST_DENSITY
+#endif
 
 #endif
